@@ -39,7 +39,7 @@ def login_form():
         #if rol == rol:
 
         if user[3] == "administrador":
-                return render_template("index.html")
+                return redirect(url_for('inicio'))
         else:
                 return "Bienvenido empleado"
     else: 
@@ -52,8 +52,16 @@ def inicio():
          
          if 'usuario' not in session:
               return redirect(url_for('login_form'))
-         else: 
-               render_template('index.html')
+         
+         con = conectar()
+         cursor = con.cursor()
+
+         sql = "SELECT * FROM usuarios"
+         cursor.execute(sql)
+
+         lista = cursor.fetchall()
+       
+         return render_template('index.html', user=lista)
 
 #cerrar la sesion
 @apps.route('/salir')
