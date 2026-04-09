@@ -58,13 +58,15 @@ def inicio():
 
          sql = "SELECT * FROM usuarios"
          cursor.execute(sql)
-
          lista = cursor.fetchall()
+
+         sql1 = "SELECT * FROM empleados"
+         cursor.execute(sql1)
+         empleados = cursor.fetchall()
        
-         return render_template('index.html', user=lista)
+         return render_template('index.html', user=lista, empleados=empleados)
 
-#Registrar usuario 
-
+#guardar usuario
 @apps.route('/guardar_usuario', methods=["POST"])
 def guardar_usuario():
 
@@ -99,6 +101,105 @@ def guardar_usuario():
     flash("Usuario guardado correctamente")
     return redirect(url_for('inicio'))
 
+#vista formulario registrar empleado
+@apps.route('/forempleado')
+def forempleado():
+    return render_template("registroemple.html")
+
+#registrar empleado 
+
+@apps.route('/guardar_empleado', methods=["POST"])
+def guardar_empleado():
+
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+
+    nombre = request.form["txtnombre"]
+    apellido = request.form["txtapellido"]
+    documento = request.form["txtdocumento"]
+    cargo = request.form["txtcargo"]
+    departamento = request.form["txtdepartamento"]
+    horasExtras = request.form["txthorasextra"]
+    bonificacion = request.form["txtbonificacion"]
+
+    con = conectar()
+    cursor = con.cursor()
+
+#validar si ya existe 
+    cursor.execute("SELECT * FROM empleados WHERE documentoEmple=%s", (documento,))
+    existe = cursor.fetchone()
+
+    if existe:
+        flash("El empleado ya existe")
+        return redirect(url_for('inicio'))
+
+    sql = """INSERT INTO empleados(nombreEmple, apellidoEmple, documentoEmple, cargo, id_dep, horasExtras, bonificacion) 
+             VALUES (%s, %s, %s, %s, %s, %s, %s)"""
+    
+
+    cursor.execute(sql, (nombre, apellido, documento, cargo, departamento, horasExtras, bonificacion))
+    con.commit()
+
+    cursor.close()
+    con.close()
+
+    flash("empleado guardado correctamente")
+    return redirect(url_for('inicio'))
+
+
+
+# SALARIOS EMPLEADOS
+def calcular_salario(cargo, horas_extra, bonificacion):
+
+    # salario base según cargo
+    if cargo.lower() == "gerente":
+        salbase = 5000000
+    elif cargo.lower() == "administrador":
+        salbase = 3500000
+    elif cargo.lower() == "contador":
+        salbase = 2800000
+    else:
+        salbase = 1800000
+
+    # cálculo
+    totalextras = int(horas_extra) * 3000
+    bonificacion = float(bonificacion)
+
+    salariobru = salbase + totalextras + bonificacion
+    salud = salariobru * 0.04
+    pension = salariobru * 0.04
+    salarioneto = salariobru - salud - pension
+
+    salariobru, salud, pension, salarioneto
+
+#ELIMINAR EMPLEADO 
+
+@apps.route('/eliminaremple/<int:id>')
+def eliminar_empleado(id):
+    if 'usuario' not in session:
+        return redirect(url_for('login_form'))
+    
+    con = conectar()
+    cursor = con.cursor()
+
+    # Buscar el empleado
+    sql = "SELECT * FROM empleados WHERE id=%s"
+    cursor.execute(sql, (id,))
+    empleado = cursor.fetchone()
+
+    
+    cursor.execute("DELETE FROM empleados WHERE id=%s", (id,))
+    con.commit()
+    print("Empleado eliminado correctamente")
+   
+
+    cursor.close()
+    con.close()
+
+    return redirect(url_for('inicio'))
+
+
+
 
 #cerrar la sesion
 @apps.route('/salir')
@@ -109,20 +210,21 @@ def salir():
 #crear una ruta para eliminar los usuarios tipo empleado
 @apps.route('/eliminar/<int:id>')
 def eliminarusu(id):
-      if 'usuario' not in session:
-              return redirect(url_for('login_form'))
-      con = conectar()
-      cursor = con.cursor()
+    if 'usuario' not in session:
+        return redirect(url_for('login_form'))
+    
+    con = conectar()
+    cursor = con.cursor()
 
-      #buscar el usuario
+    #buscar el usuario
 
-      sql = "SELECT rol FROM usuarios WHERE id_usuario=%s"
-      cursor.execute(sql,(id,))
+    sql = "SELECT rol FROM usuarios WHERE id_usuario=%s"
+    cursor.execute(sql,(id,))
 
-      usuario = cursor.fetchone()
+    usuario = cursor.fetchone()
 
-      #validar el rol del usuario
-      if usuario:
+    #validar el rol usuario
+    if usuario:
           rol = usuario[0]
 
           if rol == "administrador":
@@ -131,14 +233,16 @@ def eliminarusu(id):
               cursor.execute("DELETE FROM usuarios WHERE id_usuario=%s",(id,))
               con.commit()
               flash("Empleado eliminado")
-      else:
+    else:
           flash("Usuario no encontrado")
 
-      cursor.close()
-      con.close()
+    cursor.close()
+    con.close()
 
-      return redirect(url_for('inicio'))
-            
+    return redirect(url_for('inicio'))
+
+
+    
     
 if __name__ == '__main__':
     apps.run(debug=True)
