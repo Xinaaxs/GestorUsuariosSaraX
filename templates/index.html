@@ -48,7 +48,7 @@
             {% endwith %}
 
 
-
+            <h2 class="text-center mt-4">Gestion de Usuarios </h2>
             <table class="table table-bordered mt-3">
                 <thead class="table-dark">
                     <tr>
@@ -68,7 +68,7 @@
                         <td>{{ u[2] }}</td>
                         <td>{{ u[3] }}</td>
                         <td>
-                            <a href="" class="btn btn-warning btn-sm">Editar</a>
+                            <a href="{{ url_for('editarusu', id=u[0]) }}" class="btn btn-warning btn-sm">Editar</a>
                             <a href="{{ url_for('eliminarusu', id=u[0]) }}" class="btn btn-danger btn-sm"
                             onclick="return confirm('¿seguro que desea eliminar el usuariio?')">Eliminar</a>
                         </td>
@@ -79,7 +79,7 @@
 
 
             <!--Tabla Empleados-->
-
+            <h2 class="text-center mt-4">Gestion de Empleados </h2>
             <table class="table table-bordered mt-3">
                 <thead class="table-dark">
                     <tr>
@@ -92,6 +92,7 @@
                         <td>Horas Extras</td>
                         <td>Bonificación</td>
                         <td>Salario Base</td>
+                        <td>Opciones</td>
 
 
                     </tr>
@@ -109,7 +110,7 @@
                         <td>{{ e[7] }}</td>
                         <td>{{ e[5] }}</td>
                         <td>
-                            <a href="" class="btn btn-warning btn-sm">Editar</a>
+                            <a href="{{ url_for('editarempleado', id=e[0]) }}" class="btn btn-warning btn-sm">Editar</a>
                             <a href="{{ url_for('eliminar_empleado', id=e[0]) }}" class="btn btn-danger btn-sm"
                             onclick="return confirm('¿seguro que desea eliminar el usuario?')">Eliminar</a>
                         </td>

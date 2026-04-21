@@ -239,6 +239,92 @@ def eliminarusu(id):
 
     return redirect(url_for('inicio'))
 
+#Editar usuarios
+@apps.route('/editarusu/<int:id>')
+def editarusu(id):
+
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+     
+    con = conectar()
+    cursor = con.cursor()
+
+    sql1 = "SELECT * FROM usuarios WHERE id_usuario=%s"
+    cursor.execute(sql1, (id,))
+    usuario = cursor.fetchone()  
+
+    cursor.close()
+    con.close()
+    return render_template("editarusuario.html", usu=usuario)
+
+    #actualizar la informacion del formulario
+
+@apps.route('/actualizar',methods=['POST'])
+def actualizar_usuarios():
+    id = request.form['id']
+    usuario = request.form['txtusuario']
+    password = request.form['txtcontrasena']
+
+    con = conectar()
+    cursor = con.cursor()
+
+    sqla = "UPDATE usuarios SET usuario=%s, PASSWORD=%s WHERE id_usuario=%s"
+
+    cursor.execute(sqla,(usuario,password,id))
+    con.commit()
+
+    cursor.close()
+    con.close()
+
+    print("Usuario Actualizado")
+    return redirect(url_for('inicio'))
+
+
+
+
+#Editar empleados
+@apps.route('/editarempleado/<int:id>')
+def editarempleado(id):
+
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+     
+    con = conectar()
+    cursor = con.cursor()
+
+    sql2 = "SELECT * FROM empleados WHERE id=%s"
+    cursor.execute(sql2, (id,))
+    empleado = cursor.fetchone()  
+
+    cursor.close()
+    con.close()
+    return render_template("editarempleado.html", emple=empleado)
+
+#actualizar la informacion de empleados
+
+@apps.route('/actualiza',methods=['POST'])
+def actualizar_empleados():
+    id = request.form['id']
+    nombre = request.form['txtnombre']
+    apellido = request.form['txtapellido']
+    cargo = request.form['txtcargo']
+    departamento = request.form['txtdepartamento']
+    horasEx = request.form['txthorasextras']
+    bonificacion = request.form['txtbonificacion']
+    
+
+    con = conectar()
+    cursor = con.cursor()
+
+    sqle = "UPDATE empleados SET nombreEmple=%s, apellidoEmple=%s, cargo=%s, horasExtras=%s, bonificacion=%s, id_dep=%s WHERE id=%s"
+    cursor.execute(sqle, (nombre, apellido, cargo, horasEx, bonificacion, departamento, id))
+    con.commit()
+
+    cursor.close()
+    con.close()
+
+    print("Empleado Actualizado")
+    return redirect(url_for('inicio'))
 
 if __name__ == '__main__':
     apps.run(debug=True)
