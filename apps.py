@@ -27,11 +27,12 @@ def login_form():
     if user:
         session['usuario'] = user[1]
         session['rol'] = user [3]
+        session['documento'] = user[4] 
 
         if user[3] == "administrador":
                 return redirect(url_for('inicio'))
         else:
-                return "Bienvenido empleado"
+                return redirect(url_for('perfil'))
     else: 
         flash("Usuario y contraseña incorrecto", "danger")
         return redirect(url_for('login_form'))
@@ -303,7 +304,7 @@ def editarempleado(id):
 #actualizar la informacion de empleados
 
 @apps.route('/actualiza',methods=['POST'])
-def actualizar_empleados():
+def actualizar_empleadosadmi():
     id = request.form['id']
     nombre = request.form['txtnombre']
     apellido = request.form['txtapellido']
@@ -325,6 +326,66 @@ def actualizar_empleados():
 
     print("Empleado Actualizado")
     return redirect(url_for('inicio'))
+
+#Perfil del empleado
+@apps.route('/perfil')
+def perfil():
+
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+
+    con = conectar()
+    cursor = con.cursor()
+
+    sql = """
+    SELECT nombreEmple, apellidoEmple, cargo, id_dep, horasExtras, bonificacion, salarioB, salario_neto
+    FROM empleados
+    WHERE documentoEmple = %s
+"""
+
+    cursor.execute(sql, (session['documento'],))
+    empleado = cursor.fetchone()
+
+    return render_template("PanelEmpleado.html", empleado=empleado)
+
+
+#Actualizar datos del empleado
+@apps.route('/actualizar_empleados', methods=["POST"])
+def actualizar_empleados():
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+
+    
+    nombre = request.form["txtnombre"]
+    apellido = request.form["txtapellido"]
+    cargo = request.form["txtcargo"]
+    departamento = request.form["txtdepartamento"]
+
+    con = conectar()
+    cursor = con.cursor()
+
+    sql = """
+    UPDATE empleados 
+    SET nombreEmple=%s, apellidoEmple=%s, cargo=%s, id_dep=%s
+    WHERE documentoEmple=%s
+    """
+
+    
+    cursor.execute(sql, (
+        nombre,
+        apellido,
+        cargo,
+        departamento,
+        session['documento']
+    ))
+
+    con.commit()
+    cursor.close()
+    con.close()
+
+    flash("Datos actualizados correctamente")
+    return redirect(url_for('perfil'))
+
 
 if __name__ == '__main__':
     apps.run(debug=True)
